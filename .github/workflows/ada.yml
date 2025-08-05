@@ -1,0 +1,33 @@
+name: Ada (GNAT)
+
+on:
+  schedule:
+    - cron: '0 0 1 * *'
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+          submodules: true
+
+    - name: Setup
+      run: |
+        sudo apt-get update &&
+        sudo apt-get install gnat gprbuild make
+
+    - name: Build
+      run: |
+        gnatmake -f -O3 -Wall -Wextra -gnat2012 -o eepers-linux eepers.adb \
+          -bargs -static -largs -L./raylib/raylib-5.0_linux_amd64/lib/ \
+          -l:libraylib.a -lm  -pthread
